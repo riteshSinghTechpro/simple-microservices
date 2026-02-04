@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo-service
+  template:
+    metadata:
+      labels:
+        app: todo-service
+    spec:
+      containers:
+        - name: todo-service
+          image: todo-service:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 4033
+          env:
+            - name: PORT
+              value: "4033"
+            - name: MONGO_URL
+              value: mongodb://mongo:27017/todos

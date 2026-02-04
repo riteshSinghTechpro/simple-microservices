@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:latest
+    container_name: simple-mongo
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - simple-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: simple-redis
+    networks:
+      - simple-net
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "4032:4032"
+    env_file:
+      - ./api-gateway/.env
+    depends_on:
+      - todo-service
+    networks:
+      - simple-net
+
+  todo-service:
+    build: ./todo-service
+    ports:
+      - "4033:4033"
+    env_file:
+      - ./todo-service/.env
+    depends_on:
+      - mongo
+      - redis
+    networks:
+      - simple-net
+
+volumes:
+  mongo-data:
+
+networks:
+  simple-net:
+    driver: bridge
